@@ -103,6 +103,14 @@ bash uninstall.sh
 
 MoonTrader files in the user's home directory will be kept. The uninstall helper never removes a user's home directory.
 
+For a dedicated installation such as the older `~/MoonTrader` layout, use:
+
+```bash
+bash uninstall.sh --purge-files --dir "$HOME/MoonTrader"
+```
+
+Purge uses Python 3 and downloads the current x86_64 release from the MoonTrader CDN as a reference. For an older release or offline use, add `--archive /path/to/original.tar.xz`. The executable must match the archive before the service stops. Purge removes matching release files and empty package directories, leaving logs, extra files and modified contents available for inspection. Purge requires a dedicated directory outside system trees (including `/usr`, `/var` and `/tmp`), with no symlinks in its path. Existing installations need no marker or reinstall.
+
 ### Notes
 
 - The script is intended only for Ubuntu 22.04 x86_64 or newer.
@@ -203,6 +211,14 @@ bash uninstall.sh
 ```
 
 Файлы MoonTrader в домашней папке пользователя останутся на месте. Скрипт удаления никогда не удаляет домашнюю папку пользователя.
+
+Для установки в отдельную папку, например в `~/MoonTrader` у прежних версий, выполните:
+
+```bash
+bash uninstall.sh --purge-files --dir "$HOME/MoonTrader"
+```
+
+Для очистки скрипт использует Python 3 и скачивает текущий релиз x86_64 с CDN MoonTrader для сверки. Для старой версии или работы без сети добавьте `--archive /путь/к/исходному.tar.xz`. До остановки службы скрипт проверяет совпадение исполняемого файла с архивом. Он удаляет совпавшие файлы поставки и пустые каталоги пакета, сохраняя логи, посторонние и изменённые файлы. Очистка доступна для отдельной папки вне системных деревьев (включая `/usr`, `/var` и `/tmp`), без символических ссылок в пути. Переустановка и файл-маркер для существующих установок не требуются.
 
 ### Что важно знать
 
