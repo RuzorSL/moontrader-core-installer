@@ -261,6 +261,10 @@ else:
 
 if entries.get("MTCore", [None])[0] != "file" or not matches(base, "MTCore", entries["MTCore"]):
     sys.exit("MTCore differs from the reference release. Supply its matching archive with --archive.")
+# The native launcher can stay identical across releases of the managed core.
+if ("MTCore.dll" in entries and os.path.lexists("MTCore.dll")
+        and not matches(base, "MTCore.dll", entries["MTCore.dll"])):
+    sys.exit("MTCore.dll differs from the reference release. Supply its matching archive with --archive.")
 if mode == "prepare":
     json.dump([identity, entries], sys.stdout)
 else:
@@ -327,6 +331,9 @@ main() {
     as_run_user tmux send-keys -t "$TMUX_SESSION" C-c || true
     sleep 2
     as_run_user tmux kill-session -t "$TMUX_SESSION" || true
+    if [[ "$PURGE_FILES" == 1 ]] && as_run_user tmux has-session -t "$TMUX_SESSION" 2>/dev/null; then
+      die "tmux session is still running. Aborting purge."
+    fi
   fi
 
   if [[ "$PURGE_FILES" == "1" ]]; then

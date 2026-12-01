@@ -10,6 +10,13 @@ RUN_USER="$(id -un)"
 export SERVICE_NAME=mt-purge-test SERVICE_LOG="$work/service.log"
 export UNIT_DIR="" LOAD_STATE=loaded
 mkdir -p "$work/bin" "$work/package/lib" "$work/outside"
+export FOREIGN_HOME="$work/foreign"
+mkdir -p "$FOREIGN_HOME"
+cat > "$work/bin/getent" <<'SH'
+#!/bin/sh
+/usr/bin/getent "$@" || exit 1
+if [ "$*" = passwd ]; then printf 'fixture:x:10001:10001::%s:/bin/sh\n' "$FOREIGN_HOME"; fi
+SH
 cat > "$work/bin/systemctl" <<'SH'
 #!/bin/sh
 case "$1:$2" in
@@ -37,6 +44,7 @@ chmod +x "$work/bin/"*
 [[ $EUID != 0 ]] || { echo "Run this test as a non-root user." >&2; exit 1; }
 export PATH="$work/bin:$PATH"
 printf 'fixture core\n' > "$work/package/MTCore"
+printf 'fixture assembly\n' > "$work/package/MTCore.dll"
 chmod +x "$work/package/MTCore"
 printf 'library\n' > "$work/package/lib/library"
 printf 'original\n' > "$work/package/config"
@@ -62,6 +70,8 @@ for invalid in / // /etc /tmp; do reject top-level --dir "$invalid"; done
 for invalid in /etc/systemd /usr/lib /var/lib; do reject Protected --dir "$invalid"; done
 reject 'home directory' --dir "$run_home/."
 reject 'home directory'
+reject 'home directory' --dir "$FOREIGN_HOME"
+reject 'home directory or its ancestor' --dir "$work"
 reject traversal --dir "$work/../"
 reject 'must exist' --dir "$work/missing"
 reject 'must be absolute' --dir relative
@@ -74,6 +84,9 @@ reject WorkingDirectory --dir "$work/other"
 UNIT_DIR="$work/other"
 printf 'another release\n' > "$work/other/MTCore"
 reject 'differs from the reference' --dir "$work/other"
+cp -- "$work/package/MTCore" "$work/other/MTCore"
+printf 'old assembly\n' > "$work/other/MTCore.dll"
+reject 'MTCore.dll differs' --dir "$work/other"
 [[ -f "$work/other/lib/library" ]]
 
 # Service-only uninstall remains usable for old installations with no inventory.
